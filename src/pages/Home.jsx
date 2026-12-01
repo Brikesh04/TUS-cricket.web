@@ -1,100 +1,162 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, ChevronDown, Quote } from 'lucide-react'
 import Helmet from '../components/Helmet'
 
-export const Home = () => {
-  return (
-    <div className="page-home">
-      <Helmet>
-        <title>TuS Cricket | Cricket Club in Pfarrkirchen</title>
-        <meta name="description" content="Official cricket department of TuS 1860 Pfarrkirchen e.V. Indoor winter training and summer league matches (T20 + 50 overs Verbandsliga). Beginners and students welcome." />
-        <link rel="canonical" href="https://tus-cricket-pfarrkirchen.de/" />
-        <meta property="og:title" content="TuS Cricket Pfarrkirchen | Cricket Club in Pfarrkirchen" />
-        <meta property="og:description" content="Official cricket department of TuS 1860 Pfarrkirchen e.V. Indoor winter training and summer league matches." />
-        <meta property="og:image" content="https://tus-cricket-pfarrkirchen.de/logo.png" />
-        <meta property="og:url" content="https://tus-cricket-pfarrkirchen.de/" />
-        <meta property="og:type" content="website" />
-      </Helmet>
+const FAQS = [
+  {
+    q: 'What is TuS Cricket?',
+    a: 'We are the cricket department of TuS 1860 Pfarrkirchen e.V., a multi-sport club with a long history in the town. We train all year and play league cricket in the Verbandsliga T20.',
+  },
+  {
+    q: 'How do I join the club?',
+    a: 'Fill in the form on the Join Us page and we will get back to you with the next session. Your first session is free, so you can try it before you commit.',
+  },
+  {
+    q: 'Do I need to have played before?',
+    a: 'No. Beginners and students are welcome. Come to a free session and see how it feels.',
+  },
+  {
+    q: 'When and where is training?',
+    a: 'Winter training is indoors on Saturdays from 12:00 to 16:00 and Sundays from 10:00 to 15:00. Our home ground is at Peter-Adam-Straße 52, 84347 Pfarrkirchen.',
+  },
+]
 
-      <main>
-        {/* Hero Section */}
-        <section className="hero">
-          <div className="hero-overlay"></div>
-          <div className="container hero-container">
-            <div className="hero-content fade-in">
-              <h1 className="hero-title reveal delay-1">
-                Cricket Excellence <br />
-                <span className="text-primary">In Pfarrkirchen.</span>
-              </h1>
-              <p className="hero-subtitle reveal delay-3">
-                Home of the official cricket department of TuS 1860 Pfarrkirchen. Where tradition meets talent, and every beginner finds a home.
-              </p>
-              <div className="hero-actions reveal delay-5">
-                <a href="/join" className="btn btn-primary">Join the Team</a>
-                <a href="/squad" className="btn btn-secondary">Meet the Squad</a>
-              </div>
-            </div>
+export const Home = () => (
+  <div className="hm">
+    <Helmet>
+      <title>TuS Cricket | Cricket Club in Pfarrkirchen</title>
+      <meta name="description" content="Official cricket department of TuS 1860 Pfarrkirchen e.V. Indoor winter training and Verbandsliga T20 in summer. Beginners and students welcome, first session free." />
+      <link rel="canonical" href="https://tus-cricket-pfarrkirchen.de/" />
+      <meta property="og:title" content="TuS Cricket Pfarrkirchen | Cricket Club in Pfarrkirchen" />
+      <meta property="og:description" content="Official cricket department of TuS 1860 Pfarrkirchen e.V. Indoor winter training and Verbandsliga T20 in summer." />
+      <meta property="og:image" content="https://tus-cricket-pfarrkirchen.de/logo.png" />
+      <meta property="og:url" content="https://tus-cricket-pfarrkirchen.de/" />
+      <meta property="og:type" content="website" />
+    </Helmet>
+
+    {/* Hero */}
+    <section className="hm-hero">
+      {/* Photo: Sefton Marks on Unsplash (free Unsplash License, no credit required). Not our club, so keep the alt text neutral. */}
+      <img className="hm-hero__img" src="/hero-bg.jpg" alt="A cricket match on a grass ground" />
+      <div className="hm-hero__main">
+        <h1 className="hm-hero__wordmark">TuS Cricket</h1>
+        <p className="hm-hero__lead">
+          League cricket and weekend training in Pfarrkirchen. Part of TuS 1860
+          Pfarrkirchen e.V. — beginners and students welcome.
+        </p>
+        <Link to="/join" className="hm-btn hm-btn--light" data-umami-event="Book session: home hero">
+          Book your free session <ArrowUpRight size={16} />
+        </Link>
+      </div>
+      <ul className="hm-hero__chips">
+        <li>Verbandsliga T20</li>
+        <li>Indoor winter nets</li>
+        <li>First session free</li>
+      </ul>
+    </section>
+
+    {/* Mission */}
+    <section className="hm-mission">
+      <p className="hm-statement">
+        At <b>TuS Cricket</b> we believe cricket is more than <b>a sport</b>. It&rsquo;s a weekend
+        of <b>practice</b>, teamwork and friendship — and a club that <b>welcomes</b> players
+        of every level.
+      </p>
+      <div className="hm-divider" aria-hidden="true"><img src="/logo.png" alt="" /></div>
+      <p className="hm-statement hm-statement--small">
+        Indoor nets all winter, the <b>Verbandsliga T20</b> all summer, and <b>your first session is free.</b>
+      </p>
+    </section>
+
+    {/* Club overview */}
+    <section className="hm-section">
+      <div className="hm-head">
+        <h2 className="hm-h2">Your Home Of<br />Cricket In Pfarrkirchen</h2>
+        <Link to="/join" className="hm-btn hm-btn--dark" data-umami-event="Book session: home mission">Join now</Link>
+      </div>
+      <div className="hm-overview">
+        <figure className="hm-overview__feature">
+          <img src="/team/team-lineup.jpg" alt="The TuS Cricket squad in club kit" />
+          <figcaption>
+            <strong>Part of TuS 1860 e.V. Pfarrkirchen</strong>
+            One of the town&rsquo;s oldest sports clubs, now with its own cricket department.
+          </figcaption>
+        </figure>
+        <div className="hm-stat">
+          <span className="hm-stat__num">1860</span>
+          <span>The year TuS Pfarrkirchen was founded. Cricket wears the same badge.</span>
+        </div>
+        <div className="hm-stat">
+          <span className="hm-stat__num">T20</span>
+          <span>Verbandsliga cricket every summer, with home games in Pfarrkirchen.</span>
+        </div>
+      </div>
+    </section>
+
+    {/* Training */}
+    <section className="hm-section">
+      <h2 className="hm-h2 hm-center">Choose How You Start<br />Your Cricket Season</h2>
+      <div className="hm-plans">
+        <article className="hm-plan">
+          <span className="hm-tag">Indoor · Winter</span>
+          <div>
+            <h3>Winter Training</h3>
+            <p>Weekend net sessions to build your technique, whatever your level.</p>
           </div>
-        </section>
-
-        {/* Info & Training Section */}
-        <section className="section-padding reveal">
-          <div className="container">
-            {/* Trial Session Alert */}
-            <div className="trial-cta-container">
-              <a href="/join" className="trial-cta-button fade-in delay-2">
-                <div className="trial-cta-text">
-                  <span className="trial-cta-icon">✨</span>
-                  Beginner? Come for a FREE trial session!
-                </div>
-              </a>
-            </div>
-
-            {/* Training Calendars Grid */}
-            <div className="grid-training">
-              <div className="glass shadow-md training-card reveal delay-3">
-                <div className="training-icon">❄️</div>
-                <h3 className="training-title">Training (Winter – Indoor)</h3>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                  <li style={{ marginBottom: '0.5rem' }}>
-                    <strong>Saturday:</strong> 12:00 – 16:00
-                  </li>
-                  <li>
-                    <strong>Sunday:</strong> 10:00 – 15:00
-                  </li>
-                </ul>
-              </div>
-
-              <div className="glass shadow-md training-card reveal delay-5">
-                <div className="training-icon">☀️</div>
-                <h3 className="training-title">Summer Season</h3>
-                <p>
-                  We play T20 and 50 overs in the{' '}
-                  <strong className="text-accent">Verbandsliga</strong>.
-                </p>
-              </div>
-            </div>
+          <Link to="/join" className="hm-btn hm-btn--dark" data-umami-event="Book session: winter plan">Sat 12–16 · Sun 10–15 <ArrowUpRight size={16} /></Link>
+        </article>
+        <article className="hm-plan hm-plan--navy">
+          <span className="hm-tag">Outdoor · Summer</span>
+          <div>
+            <h3>Verbandsliga T20</h3>
+            <p>Represent TuS 1860 e.V. in league matches across the summer season.</p>
           </div>
-        </section>
+          <Link to="/join" className="hm-btn hm-btn--light" data-umami-event="Book session: summer plan">First session free <ArrowUpRight size={16} /></Link>
+        </article>
+      </div>
+    </section>
 
-        {/* Club Heritage & Skyline */}
-        <section className="skyline-section">
-          <div className="container">
-            <div className="skyline-grid">
-              <div className="skyline-image-container">
-                <img src="/pfarrkirchen-skyline.png" alt="Pfarrkirchen" className="skyline-image" />
-              </div>
-              <div className="skyline-content">
-                <h2>Cricket at TuS 1860 e.V. Pfarrkirchen</h2>
-                <p>
-                  TuS 1860 e.V. Pfarrkirchen is a historic multi-sport club deeply rooted in the local community. As a proud department of this club, we uphold its core values—discipline, respect, and teamwork—while fostering a dynamic and competitive cricket culture in Pfarrkirchen. We offer structured training, intense league competition, and dedicated support for player development at all levels. If you seek consistent cricket, unwavering team spirit, and the honor of representing TuS 1860 e.V., you have found your home.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  )
-}
+    {/* Club */}
+    <section className="hm-section">
+      <h2 className="hm-h2">What The Club Stands For</h2>
+      <div className="hm-story">
+        <img src="/team/team-dinner-portrait.jpg" alt="TuS Cricket players at a team dinner" />
+        <blockquote>
+          <Quote size={36} strokeWidth={2.5} aria-hidden="true" />
+          <p>
+            TuS 1860 e.V. Pfarrkirchen is a historic multi-sport club rooted in the local community.
+            As one of its departments we keep its values — discipline, respect and teamwork — while
+            building a competitive cricket culture in Pfarrkirchen.
+          </p>
+          <footer><b>TuS 1860 e.V. Pfarrkirchen</b> Est. 1860</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    {/* FAQ */}
+    <section className="hm-section">
+      <div className="hm-head">
+        <h2 className="hm-h2">Everything You Need To<br />Know About TuS Cricket</h2>
+        <Link to="/contact" className="hm-btn hm-btn--dark">Contact us <ArrowUpRight size={16} /></Link>
+      </div>
+      <div className="hm-faq">
+        <div className="hm-faq__card">
+          <strong>Still have a question?</strong>
+          <a href="mailto:tuscricket@gmail.com">tuscricket@gmail.com</a>
+          <a href="https://www.instagram.com/pfarrkirchen_cricket/" target="_blank" rel="noopener noreferrer">@pfarrkirchen_cricket</a>
+        </div>
+        <div>
+          {FAQS.map((f, i) => (
+            <details key={f.q} className="hm-faq__item" open={i === 0}>
+              <summary>{f.q}<ChevronDown size={18} aria-hidden="true" /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+)
 
 export default Home

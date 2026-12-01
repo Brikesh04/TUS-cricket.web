@@ -61,7 +61,8 @@ export const handler = async (event) => {
       return jsonResponse(401, { success: false, error: 'Invalid or expired session. Please sign in again.' })
     }
   } catch (err) {
-    return jsonResponse(401, { success: false, error: `Could not verify session: ${err.message}` })
+    console.error('Session check failed:', err)
+    return jsonResponse(401, { success: false, error: 'Could not verify your session. Please sign in again.' })
   }
 
   // Body is optional. `{ "dryRun": true }` parses the CricClubs schedule and

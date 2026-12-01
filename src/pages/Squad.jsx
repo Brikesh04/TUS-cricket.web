@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
-import { Info, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import Helmet from '../components/Helmet'
+import SeasonHero from '../components/SeasonHero'
 import { supabase } from '../supabaseClient'
 
 export const Squad = () => {
@@ -16,22 +17,13 @@ export const Squad = () => {
   const [players, setPlayers] = useState([])
   const [showAll, setShowAll] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-  const [activePhotoIndex, setActivePhotoIndex] = useState(0)
   const [season, setSeason] = useState(getInitialSeason())
-  const [showTooltip, setShowTooltip] = useState(false)
   const [lastUpdated, setLastUpdated] = useState(null)
   const [roleFilter, setRoleFilter] = useState('All')
   const [sortBy, setSortBy] = useState('points')
   const [sortOrder, setSortOrder] = useState('desc')
   const [error, setError] = useState(null)
   const [reloadCounter, setReloadCounter] = useState(0)
-
-  const carouselPhotos = [
-    { src: '/team/team-lineup.jpg', alt: 'TUS Cricket Team Lineup' },
-    { src: '/team/team-group.jpg', alt: 'TUS Cricket Team Group' },
-    { src: '/team/team-dinner.jpg', alt: 'TUS Cricket Team Dinner' }
-  ]
-
   const getPlayerStatsForFormat = (playerStatsList, format) => {
     const formatStats = playerStatsList.filter(stat => stat.format === format)
     if (formatStats.length === 0) return {}
@@ -147,116 +139,78 @@ export const Squad = () => {
     fetchSquadData()
   }, [season, reloadCounter])
 
-  const nextPhoto = () => {
-    setActivePhotoIndex((prev) => (prev + 1) % carouselPhotos.length)
-  }
+  const calculatePoints = (player) =>
+    (player.total_runs || 0) + (player.total_wickets || 0) * 20 + (player.total_catches || 0) * 5
 
-  const setPhotoIndex = (index) => {
-    setActivePhotoIndex(index)
-  }
+  const getRole = (player) =>
+    (player.total_wickets || 0) > (player.total_runs || 0) / 20 ? 'Bowler' : 'Batter'
 
-  const getInitials = (name) => {
-    return name.split(' ').map(part => part[0]).join('').toUpperCase().slice(0, 2)
-  }
+  const battingAvg = (p) => p.batting_avg || (p.total_matches > 0 ? (p.total_runs || 0) / p.total_matches : 0)
+  const fixed = (digits) => (n) => (n > 0 ? n.toFixed(digits) : '–')
 
-  const splitName = (name) => {
-    const parts = name.split(' ')
-    if (parts.length === 1) return { first: '', last: name.toUpperCase() }
-    const last = parts.pop()
-    return { first: parts.join(' '), last: last.toUpperCase() }
+  // Columns per view: [label, sort key, value getter, optional formatter]
+  const COLUMNS = {
+    All: [
+      ['R', 'runs', p => p.total_runs || 0],
+      ['W', 'wickets', p => p.total_wickets || 0],
+      ['C', 'catches', p => p.total_catches || 0],
+      ['Pts', 'points', calculatePoints],
+    ],
+    Batsman: [
+      ['Mat', 'matches', p => p.total_matches || 0],
+      ['Runs', 'runs', p => p.total_runs || 0],
+      ['Avg', 'batting_avg', battingAvg, fixed(1)],
+      ['SR', 'sr', p => p.strike_rate || 0, fixed(1)],
+    ],
+    Bowler: [
+      ['Mat', 'matches', p => p.total_matches || 0],
+      ['Overs', 'overs', p => p.overs || 0, fixed(1)],
+      ['Wkts', 'wickets', p => p.total_wickets || 0],
+      ['Econ', 'econ', p => p.economy || 0, fixed(2)],
+    ],
   }
+  const FILTERS = [['All', 'All', 'points'], ['Batsman', 'Batters', 'runs'], ['Bowler', 'Bowlers', 'wickets']]
 
-  const getPreferredRole = (player) => {
-    const runs = player.total_runs || 0
-    const wickets = player.total_wickets || 0
-    if (wickets > runs / 20) return 'Bowler'
-    return 'Batsman'
-  }
-
-  const calculatePoints = (player) => {
-    const runs = player.total_runs || 0
-    const wickets = player.total_wickets || 0
-    const catches = player.total_catches || 0
-    return runs + wickets * 20 + catches * 5
-  }
-
-  const getStrikeRate = (player) => {
-    return typeof player.strike_rate === 'number' ? player.strike_rate : 0
-  }
-
-  const getBowlingOvers = (player) => {
-    return typeof player.overs === 'number' ? player.overs : 0
-  }
-
-  const getBowlingEcon = (player) => {
-    return typeof player.economy === 'number' ? player.economy : 0
-  }
+  const columns = COLUMNS[roleFilter]
+  const getSortValue = (player) => columns.find(([, key]) => key === sortBy)?.[2](player) ?? 0
 
   const handleSort = (field) => {
-    setSortBy(field);
-    // 'name' and 'econ' are always sorted 'asc' (lowest/alphabetical first). Others are always sorted 'desc' (highest first).
-    setSortOrder(field === 'name' || field === 'econ' ? 'asc' : 'desc');
+    setSortBy(field)
+    // Name and economy read best lowest-first; everything else highest-first.
+    setSortOrder(field === 'name' || field === 'econ' ? 'asc' : 'desc')
   }
 
-  // Filter players by dynamic stats suitability
   const filteredPlayers = players.filter(player => {
-    if (roleFilter === 'All') return true;
-    if (roleFilter === 'Batsman') {
-      return (player.total_runs > 0 || player.total_matches > 0);
-    }
-    if (roleFilter === 'Bowler') {
-      return (player.total_wickets > 0 || (typeof player.overs === 'number' ? player.overs > 0 : player.total_matches > 0));
-    }
-    return true;
-  });
+    if (roleFilter === 'Batsman') return player.total_runs > 0 || player.total_matches > 0
+    if (roleFilter === 'Bowler') return player.total_wickets > 0 || player.overs > 0
+    return true
+  })
 
-  // Sort filtered players dynamically
   const sortedPlayers = [...filteredPlayers].sort((a, b) => {
-    let valA, valB;
-    if (sortBy === 'points') {
-      valA = calculatePoints(a);
-      valB = calculatePoints(b);
-    } else if (sortBy === 'runs') {
-      valA = a.total_runs || 0;
-      valB = b.total_runs || 0;
-    } else if (sortBy === 'wickets') {
-      valA = a.total_wickets || 0;
-      valB = b.total_wickets || 0;
-    } else if (sortBy === 'catches') {
-      valA = a.total_catches || 0;
-      valB = b.total_catches || 0;
-    } else if (sortBy === 'matches') {
-      valA = a.total_matches || 0;
-      valB = b.total_matches || 0;
-    } else if (sortBy === 'batting_avg') {
-      valA = a.batting_avg || (a.total_matches > 0 ? (a.total_runs || 0) / a.total_matches : 0);
-      valB = b.batting_avg || (b.total_matches > 0 ? (b.total_runs || 0) / b.total_matches : 0);
-    } else if (sortBy === 'bowling_avg') {
-      valA = a.bowling_avg || (a.total_matches > 0 ? (a.total_wickets || 0) / a.total_matches : 0);
-      valB = b.bowling_avg || (b.total_matches > 0 ? (b.total_wickets || 0) / b.total_matches : 0);
-    } else if (sortBy === 'sr') {
-      valA = getStrikeRate(a);
-      valB = getStrikeRate(b);
-    } else if (sortBy === 'overs') {
-      valA = getBowlingOvers(a);
-      valB = getBowlingOvers(b);
-    } else if (sortBy === 'econ') {
-      valA = getBowlingEcon(a);
-      valB = getBowlingEcon(b);
-    } else if (sortBy === 'name') {
-      valA = a.name.toLowerCase();
-      valB = b.name.toLowerCase();
-      return sortOrder === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+    if (sortBy === 'name') {
+      return sortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     }
+    const diff = sortOrder === 'desc' ? getSortValue(b) - getSortValue(a) : getSortValue(a) - getSortValue(b)
+    return diff || a.name.localeCompare(b.name)
+  })
 
-    if (valA === valB) {
-      return a.name.localeCompare(b.name);
-    }
-    return sortOrder === 'desc' ? valB - valA : valA - valB;
-  });
+  const sum = (key) => players.reduce((total, p) => total + (p[key] || 0), 0)
+  const seasonTotals = isLoading || error ? null : {
+    players: players.length,
+    runs: sum('total_runs'),
+    wickets: sum('total_wickets'),
+    catches: sum('total_catches'),
+  }
 
-  const visiblePlayers = showAll ? sortedPlayers : sortedPlayers.slice(0, 6)
-  const hasMorePlayers = sortedPlayers.length > 6
+  const leaderBy = (key) => players.reduce((best, p) => ((p[key] || 0) > (best?.[key] || 0) ? p : best), null)
+  const LEADERS = [
+    ['Most runs', 'total_runs', 'navy'],
+    ['Most wickets', 'total_wickets', 'soft'],
+    ['Most catches', 'total_catches', 'soft'],
+  ].map(([label, key, tone]) => ({ label, tone, player: leaderBy(key), value: leaderBy(key)?.[key] || 0 }))
+
+  const visiblePlayers = showAll ? sortedPlayers : sortedPlayers.slice(0, 8)
+  const hasMorePlayers = sortedPlayers.length > 8
 
   return (
     <div className="page-squad">
@@ -266,302 +220,95 @@ export const Squad = () => {
         <link rel="canonical" href="https://tus-cricket-pfarrkirchen.de/squad" />
       </Helmet>
 
-      <main className="section-padding">
-        <div className="container text-center">
-          <h2 className="mb-4">Meet The Squad</h2>
+      <SeasonHero season={season} totals={seasonTotals} />
 
-          {/* Photo Carousel */}
-          <div className="team-carousel">
-            <div className="carousel-container" onClick={nextPhoto}>
-              {carouselPhotos.map((photo, index) => (
-                <img
-                  key={index}
-                  src={photo.src}
-                  alt={photo.alt}
-                  className={`carousel-photo ${index === activePhotoIndex ? 'active' : ''}`}
-                />
-              ))}
-            </div>
-            <div className="carousel-dots">
-              {carouselPhotos.map((_, index) => (
-                <button
-                  key={index}
-                  className={`dot ${index === activePhotoIndex ? 'active' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setPhotoIndex(index)
-                  }}
-                  aria-label={`Go to photo ${index + 1}`}
-                />
-              ))}
-            </div>
+      <main className="sq">
+        {error ? (
+          <div className="sq-note">
+            <strong>We couldn&rsquo;t load the squad.</strong>
+            <p>{error}</p>
+            <button onClick={() => setReloadCounter(prev => prev + 1)} className="hm-btn hm-btn--dark">Try again</button>
           </div>
+        ) : isLoading ? (
+          <p className="sq-note">Loading squad…</p>
+        ) : players.length === 0 ? (
+          <p className="sq-note">The squad will appear here once players are added.</p>
+        ) : (
+          <>
+            <section className="sq-leaders" aria-label="Season leaders">
+              {LEADERS.filter(l => l.player).map(({ label, tone, player, value }) => (
+                <div key={label} className={`sq-leader sq-leader--${tone}`}>
+                  <span className="sq-leader__tag">{label}</span>
+                  <span className="sq-leader__num">{value}</span>
+                  <span className="sq-leader__name">{player.name}</span>
+                </div>
+              ))}
+            </section>
 
-          {error ? (
-            <div className="error-state alert alert-danger" style={{ margin: '2rem auto', maxWidth: '600px', padding: '1.5rem', background: '#fef2f2', border: '1px solid #fee2e2', borderRadius: 'var(--radius-md)', color: '#b91c1c', textAlign: 'center' }}>
-              <h3 style={{ margin: '0 0 0.5rem 0', fontWeight: 'bold' }}>⚠️ Failed to Load Squad</h3>
-              <p style={{ margin: '0 0 1rem 0', fontSize: '0.95rem' }}>{error}</p>
-              <button onClick={() => setReloadCounter(prev => prev + 1)} className="btn btn-secondary">
-                Try Again
-              </button>
-            </div>
-          ) : isLoading ? (
-            <div className="squad-loading">Loading squad...</div>
-          ) : players.length > 0 ? (
-            <div className="rankings-section">
-              <div className="rankings-header">
-                <h3>{season} Season Rankings</h3>
-                <div className="season-selector">
-                  <select
-                    id="season"
-                    value={season}
-                    onChange={(e) => setSeason(e.target.value)}
-                    className="season-dropdown"
-                  >
+            <section className="sq-board">
+              <div className="sq-board__head">
+                <h2 className="hm-h2">Leaderboard</h2>
+                <div className="sq-board__controls">
+                  <div className="sq-tabs" role="tablist">
+                    {FILTERS.map(([role, label, sortKey]) => (
+                      <button
+                        key={role}
+                        role="tab"
+                        aria-selected={roleFilter === role}
+                        className={roleFilter === role ? 'is-active' : ''}
+                        onClick={() => { setRoleFilter(role); setShowAll(false); setSortBy(sortKey); setSortOrder('desc') }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <select aria-label="Season" value={season} onChange={(e) => setSeason(e.target.value)} className="sq-season">
                     <option value="2025">2025</option>
                     <option value="2026">2026</option>
                   </select>
                 </div>
               </div>
-              
-              <div className="role-filters">
-                {['All', 'Batsman', 'Bowler'].map(role => (
-                  <button
-                    key={role}
-                    className={`role-filter-btn ${roleFilter === role ? 'active' : ''}`}
-                    onClick={() => {
-                      setRoleFilter(role);
-                      setShowAll(false);
-                      if (role === 'All') {
-                        setSortBy('points');
-                        setSortOrder('desc');
-                      } else if (role === 'Batsman') {
-                        setSortBy('runs');
-                        setSortOrder('desc');
-                      } else if (role === 'Bowler') {
-                        setSortBy('wickets');
-                        setSortOrder('desc');
-                      }
-                    }}
-                  >
-                    {role === 'All' ? 'All' : 
-                     role === 'Batsman' ? 'Batsmen' : 'Bowlers'}
-                  </button>
+
+              <div className="sq-table" role="table">
+                <div className="sq-row sq-row--head" role="row">
+                  <span role="columnheader">#</span>
+                  <button role="columnheader" className={sortBy === 'name' ? 'is-active' : ''} onClick={() => handleSort('name')}>Player</button>
+                  {columns.map(([label, key]) => (
+                    <button key={key} role="columnheader" className={sortBy === key ? 'is-active' : ''} onClick={() => handleSort(key)}>{label}</button>
+                  ))}
+                </div>
+
+                {visiblePlayers.map((player, index) => (
+                  <div key={player.id} role="row" className={`sq-row${index === 0 ? ' sq-row--top' : ''}`}>
+                    <span className="sq-pos">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="sq-player">
+                      <strong>{player.name}</strong>
+                      <small>{getRole(player)}</small>
+                    </span>
+                    {columns.map(([label, key, get, format]) => (
+                      <span key={key} className={key === 'points' ? 'sq-pts' : ''}>
+                        {format ? format(get(player)) : get(player)}
+                      </span>
+                    ))}
+                  </div>
                 ))}
               </div>
 
-              <div className={`rankings-table ${roleFilter === 'Batsman' ? 'batting-mode' : roleFilter === 'Bowler' ? 'bowling-mode' : ''}`}>
-                  {/* Table Header */}
-                  {roleFilter === 'All' && (
-                    <div className="rankings-table-header">
-                      <span className="header-col-pos">Pos</span>
-                      <span 
-                        className={`header-col-player sortable ${sortBy === 'name' ? 'active' : ''}`}
-                        onClick={() => handleSort('name')}
-                      >
-                        Player
-                      </span>
-                      <span 
-                        className={`header-col-runs sortable ${sortBy === 'runs' ? 'active' : ''}`}
-                        onClick={() => handleSort('runs')}
-                      >
-                        R
-                      </span>
-                      <span 
-                        className={`header-col-wickets sortable ${sortBy === 'wickets' ? 'active' : ''}`}
-                        onClick={() => handleSort('wickets')}
-                      >
-                        W
-                      </span>
-                      <span 
-                        className={`header-col-catches sortable ${sortBy === 'catches' ? 'active' : ''}`}
-                        onClick={() => handleSort('catches')}
-                      >
-                        C
-                      </span>
-                      <span 
-                        className={`header-col-points sortable ${sortBy === 'points' ? 'active' : ''}`}
-                        onClick={() => handleSort('points')}
-                      >
-                        Pts
-                        <span
-                          className={`points-info-trigger ${showTooltip ? 'active' : ''}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowTooltip(!showTooltip);
-                          }}
-                          style={{ marginLeft: '4px', verticalAlign: 'middle', display: 'inline-flex', position: 'relative' }}
-                        >
-                          <Info size={11} />
-                          <span className={`points-tooltip ${showTooltip ? 'visible' : ''}`} style={{ textTransform: 'none', fontWeight: 'normal' }}>
-                            Points = Runs + (Wickets × 20) + (Catches × 5)
-                          </span>
-                        </span>
-                      </span>
-                    </div>
-                  )}
-
-                  {roleFilter === 'Batsman' && (
-                    <div className="rankings-table-header">
-                      <span className="header-col-pos">Pos</span>
-                      <span 
-                        className={`header-col-player sortable ${sortBy === 'name' ? 'active' : ''}`}
-                        onClick={() => handleSort('name')}
-                      >
-                        Player
-                      </span>
-                      <span 
-                        className={`header-col-mat sortable ${sortBy === 'matches' ? 'active' : ''}`}
-                        onClick={() => handleSort('matches')}
-                      >
-                        Mat
-                      </span>
-                      <span 
-                        className={`header-col-runs sortable ${sortBy === 'runs' ? 'active' : ''}`}
-                        onClick={() => handleSort('runs')}
-                      >
-                        Runs
-                      </span>
-                      <span 
-                        className={`header-col-avg sortable ${sortBy === 'batting_avg' ? 'active' : ''}`}
-                        onClick={() => handleSort('batting_avg')}
-                      >
-                        Avg
-                      </span>
-                      <span 
-                        className={`header-col-sr sortable ${sortBy === 'sr' ? 'active' : ''}`}
-                        onClick={() => handleSort('sr')}
-                      >
-                        SR
-                      </span>
-                    </div>
-                  )}
-
-                  {roleFilter === 'Bowler' && (
-                    <div className="rankings-table-header">
-                      <span className="header-col-pos">Pos</span>
-                      <span 
-                        className={`header-col-player sortable ${sortBy === 'name' ? 'active' : ''}`}
-                        onClick={() => handleSort('name')}
-                      >
-                        Player
-                      </span>
-                      <span 
-                        className={`header-col-mat sortable ${sortBy === 'matches' ? 'active' : ''}`}
-                        onClick={() => handleSort('matches')}
-                      >
-                        Mat
-                      </span>
-                      <span 
-                        className={`header-col-overs sortable ${sortBy === 'overs' ? 'active' : ''}`}
-                        onClick={() => handleSort('overs')}
-                      >
-                        Overs
-                      </span>
-                      <span 
-                        className={`header-col-wickets sortable ${sortBy === 'wickets' ? 'active' : ''}`}
-                        onClick={() => handleSort('wickets')}
-                      >
-                        Wkts
-                      </span>
-                      <span 
-                        className={`header-col-econ sortable ${sortBy === 'econ' ? 'active' : ''}`}
-                        onClick={() => handleSort('econ')}
-                      >
-                        Econ
-                      </span>
-                    </div>
-                  )}
- 
-                  {/* Table Rows */}
-                  {visiblePlayers.map((player, index) => {
-                    const isTopPlayer = index === 0
-                    const role = getPreferredRole(player)
- 
-                    return (
-                      <div key={player.id} className={`rankings-row ${isTopPlayer ? 'top-player' : ''}`}>
-                        <div className="col-pos">
-                          <span className="pos-number">{String(index + 1).padStart(2, '0')}</span>
-                        </div>
-                        
-                        <div className="col-player">
-                          <h3 className="player-name-container">{player.name}</h3>
-                          <span className="player-role-subtext">{role}</span>
-                        </div>
- 
-                        {roleFilter === 'All' && (
-                          <>
-                            <span className="col-runs">{player.total_runs || 0}</span>
-                            <span className="col-wickets">{player.total_wickets || 0}</span>
-                            <span className="col-catches">{player.total_catches || 0}</span>
-                            <div className="col-points">
-                              <div className={`pts-badge ${isTopPlayer ? 'top' : 'other'}`}>
-                                <span>{calculatePoints(player)}</span>
-                              </div>
-                            </div>
-                          </>
-                        )}
-
-                        {roleFilter === 'Batsman' && (
-                          <>
-                            <span className="col-mat">{player.total_matches || 0}</span>
-                            <span className="col-runs">{player.total_runs || 0}</span>
-                            <span className="col-avg">
-                              {typeof player.batting_avg === 'number' && player.batting_avg > 0 ? player.batting_avg.toFixed(1) : (player.total_matches > 0 ? (player.total_runs / player.total_matches).toFixed(1) : '0.0')}
-                            </span>
-                            <span className="col-sr">
-                              {getStrikeRate(player) > 0 ? getStrikeRate(player).toFixed(1) : '-'}
-                            </span>
-                          </>
-                        )}
-
-                        {roleFilter === 'Bowler' && (
-                          <>
-                            <span className="col-mat">{player.total_matches || 0}</span>
-                            <span className="col-overs">
-                              {getBowlingOvers(player) > 0 ? getBowlingOvers(player).toFixed(1) : '0.0'}
-                            </span>
-                            <span className="col-wickets">{player.total_wickets || 0}</span>
-                            <span className="col-econ">
-                              {getBowlingEcon(player) > 0 ? getBowlingEcon(player).toFixed(2) : '-'}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    )
-                  })}
-              </div>
- 
-              {hasMorePlayers && (
-                <div style={{ padding: '0', margin: '24px 0 32px 0' }}>
-                  <button 
-                    className="view-full-leaderboard-btn" 
-                    onClick={() => setShowAll(!showAll)}
-                  >
-                    <span>{showAll ? 'SHOW LESS' : 'VIEW FULL LEADERBOARD'}</span>
-                    <span className="chevron-icon" style={{ display: 'inline-flex', alignItems: 'center', marginLeft: '8px' }}>
-                      {showAll ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                    </span>
+              <div className="sq-board__foot">
+                {hasMorePlayers && (
+                  <button className="sq-more" onClick={() => setShowAll(!showAll)}>
+                    {showAll ? 'Show less' : `Show all ${sortedPlayers.length} players`}
+                    {showAll ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                   </button>
-                </div>
-              )}
-
-              {lastUpdated && (
-                <div className="stats-update-info">
-                  <p>
-                    Stats last updated:{' '}
-                    {lastUpdated.toLocaleDateString()}{' '}
-                    from CricClubs
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <p>Squad roster will be displayed once players are added to the database.</p>
-            </div>
-          )}
-        </div>
+                )}
+                <p>
+                  {roleFilter === 'All' && 'Points = runs + 20 per wicket + 5 per catch. '}
+                  {lastUpdated && `Updated ${lastUpdated.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} from CricClubs.`}
+                </p>
+              </div>
+            </section>
+          </>
+        )}
       </main>
     </div>
   )
