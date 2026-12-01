@@ -2,22 +2,20 @@ import React, { useState, useEffect } from 'react'
 import { Info, ChevronDown, ChevronUp } from 'lucide-react'
 import Helmet from '../components/Helmet'
 import { supabase } from '../supabaseClient'
+import { resolveSeason } from '../../shared/season.js'
 
 export const Squad = () => {
-  const getInitialSeason = () => {
-    const now = new Date()
-    const year = now.getFullYear()
-    const month = now.getMonth() // 0-indexed: 3 is April
-    if (year === 2026 && month >= 3) return '2026'
-    if (year >= 2027) return year.toString()
-    return '2025'
-  }
-
   const [players, setPlayers] = useState([])
   const [showAll, setShowAll] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
-  const [season, setSeason] = useState(getInitialSeason())
+  // resolveSeason is the same rule the scraper writes by (shared/season.js),
+  // so the page asks for the season the figures are actually filed under.
+  // A second copy of this rule lived here and drifted: it returned the
+  // current year from 2027 on, which asked for a season that had no rows
+  // yet and showed every player as 0.
+  const [season, setSeason] = useState(resolveSeason())
+  const [availableSeasons, setAvailableSeasons] = useState([])
   const [showTooltip, setShowTooltip] = useState(false)
   const [lastUpdated, setLastUpdated] = useState(null)
   const [roleFilter, setRoleFilter] = useState('All')
@@ -45,6 +43,31 @@ export const Squad = () => {
       return currentMatches > maxMatches ? current : max
     }, formatStats[0])
   }
+
+  // Which seasons have figures, so the dropdown can never offer a season with
+  // no rows nor hide one that has them. Hardcoded <option>s for 2025 and 2026
+  // used to do this, and would have gone stale the moment a 2027 row landed.
+  useEffect(() => {
+    if (!supabase) return
+    let cancelled = false
+
+    const loadSeasons = async () => {
+      const { data, error } = await supabase.from('player_stats').select('season')
+      if (cancelled || error || !data || data.length === 0) return
+
+      const seasons = [...new Set(data.map(row => String(row.season)))]
+        .sort((a, b) => Number(b) - Number(a))
+      setAvailableSeasons(seasons)
+
+      // Between January and the first rows of the new season there is nothing
+      // filed under the season resolveSeason names, so show the most recent
+      // one that does have figures rather than a table of zeroes.
+      setSeason(current => (seasons.includes(current) ? current : seasons[0]))
+    }
+
+    loadSeasons()
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     const fetchSquadData = async () => {
@@ -115,7 +138,8 @@ export const Squad = () => {
               strike_rate: weightedSR,
               economy: weightedEcon,
               overs: totalOvers,
-              batting_avg: weightedAvg
+              batting_avg: weightedAvg,
+              runs_conceded: (t20Stats.runs_conceded || 0) + (fiftyStats.runs_conceded || 0)
             }
           })
 
@@ -192,10 +216,19 @@ export const Squad = () => {
     return typeof player.economy === 'number' ? player.economy : 0
   }
 
+  // Runs conceded per wicket taken. Undefined with no wickets — a bowler who
+  // has taken none has no average, which is not the same as an average of 0,
+  // so this returns null and the cell shows a dash.
+  const getBowlingAvg = (player) => {
+    const wickets = player.total_wickets || 0
+    if (wickets <= 0) return null
+    return (player.runs_conceded || 0) / wickets
+  }
+
   const handleSort = (field) => {
     setSortBy(field);
-    // 'name' and 'econ' are always sorted 'asc' (lowest/alphabetical first). Others are always sorted 'desc' (highest first).
-    setSortOrder(field === 'name' || field === 'econ' ? 'asc' : 'desc');
+    // 'name', 'econ' and 'bowling_avg' are always sorted 'asc' (lowest/alphabetical first). Others are always sorted 'desc' (highest first).
+    setSortOrder(field === 'name' || field === 'econ' || field === 'bowling_avg' ? 'asc' : 'desc');
   }
 
   // Filter players by dynamic stats suitability
@@ -232,8 +265,13 @@ export const Squad = () => {
       valA = a.batting_avg || (a.total_matches > 0 ? (a.total_runs || 0) / a.total_matches : 0);
       valB = b.batting_avg || (b.total_matches > 0 ? (b.total_runs || 0) / b.total_matches : 0);
     } else if (sortBy === 'bowling_avg') {
-      valA = a.bowling_avg || (a.total_matches > 0 ? (a.total_wickets || 0) / a.total_matches : 0);
-      valB = b.bowling_avg || (b.total_matches > 0 ? (b.total_wickets || 0) / b.total_matches : 0);
+      // Lower is better, and a bowler with no wickets has no average at all:
+      // park those at the end whichever way the column is sorted.
+      const avgA = getBowlingAvg(a), avgB = getBowlingAvg(b);
+      if (avgA === null && avgB === null) return 0;
+      if (avgA === null) return 1;
+      if (avgB === null) return -1;
+      return sortOrder === 'asc' ? avgA - avgB : avgB - avgA;
     } else if (sortBy === 'sr') {
       valA = getStrikeRate(a);
       valB = getStrikeRate(b);
@@ -318,8 +356,9 @@ export const Squad = () => {
                     onChange={(e) => setSeason(e.target.value)}
                     className="season-dropdown"
                   >
-                    <option value="2025">2025</option>
-                    <option value="2026">2026</option>
+                    {(availableSeasons.length ? availableSeasons : [season]).map(year => (
+                      <option key={year} value={year}>{year}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -470,6 +509,12 @@ export const Squad = () => {
                       >
                         Econ
                       </span>
+                      <span 
+                        className={`header-col-avg sortable ${sortBy === 'bowling_avg' ? 'active' : ''}`}
+                        onClick={() => handleSort('bowling_avg')}
+                      >
+                        Avg
+                      </span>
                     </div>
                   )}
  
@@ -524,6 +569,9 @@ export const Squad = () => {
                             <span className="col-wickets">{player.total_wickets || 0}</span>
                             <span className="col-econ">
                               {getBowlingEcon(player) > 0 ? getBowlingEcon(player).toFixed(2) : '-'}
+                            </span>
+                            <span className="col-avg">
+                              {getBowlingAvg(player) !== null ? getBowlingAvg(player).toFixed(2) : '-'}
                             </span>
                           </>
                         )}

@@ -2416,9 +2416,11 @@ to {
   font-size: 14px;
   font-weight: 600;
   color: #1A1A1A;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* The player column is ~94px on a phone, so an ellipsis truncated most
+     names. Wrap instead: only long names take a second line. */
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.25;
   width: 100%;
   margin: 0;
 }
@@ -2444,10 +2446,14 @@ to {
 }
 
 .rankings-table.batting-mode .rankings-table-header,
-.rankings-table.batting-mode .rankings-row,
+.rankings-table.batting-mode .rankings-row {
+  grid-template-columns: 40px 1fr 45px 55px 55px 65px !important;
+}
+
+/* Bowlers carry one column more than batsmen: Mat, Overs, Wkts, Econ, Avg. */
 .rankings-table.bowling-mode .rankings-table-header,
 .rankings-table.bowling-mode .rankings-row {
-  grid-template-columns: 40px 1fr 45px 55px 55px 65px !important;
+  grid-template-columns: 40px 1fr 40px 52px 44px 54px 54px !important;
 }
 
 .col-points {
@@ -2539,11 +2545,47 @@ to {
     grid-template-columns: 32px 1fr 28px 28px 28px 40px !important;
   }
 
+  /* The 16px side padding set for every screen leaves a 360px phone about
+     32px for the player's name. Narrow the gutters; the stat columns keep
+     their widths, so the name takes the whole difference. */
+  .rankings-table .rankings-table-header,
+  .rankings-table .rankings-row {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
   .rankings-table.batting-mode .rankings-table-header,
-  .rankings-table.batting-mode .rankings-row,
+  .rankings-table.batting-mode .rankings-row {
+    grid-template-columns: 32px 1fr 32px 38px 38px 40px !important;
+  }
+
+  /* Seven columns inside ~390px: the Bowlers row needs narrower stat columns
+     and smaller figures than the other tabs, or the name column collapses to
+     about 60px and long names break mid-word. Scoped to bowling-mode so the
+     All and Batsmen tabs keep the sizes they already had. */
   .rankings-table.bowling-mode .rankings-table-header,
   .rankings-table.bowling-mode .rankings-row {
-    grid-template-columns: 32px 1fr 32px 38px 38px 40px !important;
+    grid-template-columns: 26px 1fr 22px 32px 28px 32px 34px !important;
+  }
+
+  .rankings-table.bowling-mode .col-mat,
+  .rankings-table.bowling-mode .col-overs,
+  .rankings-table.bowling-mode .col-wickets,
+  .rankings-table.bowling-mode .col-econ,
+  .rankings-table.bowling-mode .col-avg {
+    font-size: 11px !important;
+  }
+
+  .rankings-table.bowling-mode .rankings-table-header span {
+    font-size: 9px !important;
+    /* The uppercase tracking costs ~3px a label, which is what clipped
+       OVERS and WKTS into their columns. */
+    letter-spacing: 0 !important;
+  }
+
+  /* 160px of empty screen between the team photo and the rankings. */
+  .team-carousel {
+    margin-bottom: var(--spacing-lg) !important;
   }
   
   .pos-number {
@@ -2555,7 +2597,7 @@ to {
   }
   
   .player-role-subtext {
-    font-size: 8px !important;
+    font-size: 10px !important;
   }
   
   .col-runs, .col-wickets, .col-catches, .col-mat, .col-avg, .col-sr, .col-overs, .col-econ {
