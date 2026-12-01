@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Design directions — TuS Cricket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Fira+Sans:wght@400;500;600;700&family=Anton&family=IBM+Plex+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;color:#1a1a1a}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 16px 80px}
+  .lead{background:#fff;border:1px solid #d8d5cd;padding:22px 24px;margin-bottom:34px}
+  .lead h1{margin:0 0 10px;font-size:21px;letter-spacing:-.01em}
+  .lead p{margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#413e39;max-width:72ch}
+  .lead b{font-weight:650}
+  .tag{display:inline-block;background:#1a1a1a;color:#fff;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;margin-bottom:14px}
+  .opt{margin-bottom:44px}
+  .optbar{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:12px}
+  .optbar h2{margin:0;font-size:17px;letter-spacing:-.01em}
+  .optbar .why{font-size:13.5px;color:#4a4740}
+  .frame{border:1px solid #cbc7bd;overflow:hidden;background:#fff}
+  .note{font-size:12.5px;color:#56534c;margin:9px 2px 0;line-height:1.55}
+
+  /* ---------- shared sample-page scaffold (identical layout in all three) ---------- */
+  .pg{display:block}
+  .pg .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 22px}
+  .pg .brandname{font-weight:700}
+  .pg .links{display:flex;gap:20px;font-size:13.5px}
+  .pg .hero{padding:52px 22px 46px;text-align:center}
+  .pg .h1{margin:0 0 14px;line-height:1.06}
+  .pg .sub{margin:0 auto 26px;max-width:46ch;line-height:1.6}
+  .pg .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .pg .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;font-weight:600;font-size:14.5px;text-decoration:none}
+  .pg .strip{padding:16px 22px;text-align:center;font-size:14px}
+  .pg .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:26px 22px}
+  .pg .card{padding:22px}
+  .pg .card h3{margin:0 0 12px;font-size:15.5px}
+  .pg .card p,.pg .card div{font-size:14px;line-height:1.65;margin:0}
+  .pg table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .pg th{text-align:left;font-weight:600;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;padding:10px 8px}
+  .pg td{padding:11px 8px}
+  .pg td.n,.pg th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .pg .tblwrap{padding:4px 22px 30px}
+  .pg .sechead{font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:22px 22px 0}
+  @media(max-width:620px){ .pg .cards{grid-template-columns:1fr} }
+
+  /* ================= A — Vereinsheft ================= */
+  .A{font-family:"Fira Sans",sans-serif;background:#fffdf7;color:#15202e}
+  .A .nav{background:#0E469A;color:#fff;border-bottom:4px solid #EED20E}
+  .A .brandname{font-family:Archivo,sans-serif;font-weight:800;letter-spacing:-.015em;font-size:16px}
+  .A .links{color:#cfe0ff}
+  .A .hero{background:#fffdf7;padding-top:44px}
+  .A .h1{font-family:Archivo,sans-serif;font-weight:800;font-size:40px;letter-spacing:-.025em;color:#0E469A}
+  .A .h1 em{font-style:normal;display:block;color:#15202e;font-size:26px;font-weight:600;letter-spacing:0;margin-top:8px}
+  .A .sub{color:#4a5565;font-size:15px}
+  .A .btn.p{background:#0E469A;color:#fff;border-radius:2px}
+  .A .btn.s{background:transparent;color:#0E469A;border:1.5px solid #0E469A;border-radius:2px}
+  .A .strip{background:#EED20E;color:#15202e;font-weight:600;border-top:1px solid #d9bf0b;border-bottom:1px solid #d9bf0b}
+  .A .card{background:#fff;border:1px solid #e3ded0;border-top:3px solid #0E469A}
+  .A .card h3{font-family:Archivo,sans-serif;font-weight:700;letter-spacing:-.01em}
+  .A .card .k{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted #ddd6c4}
+  .A .sechead{color:#8a7f5e;font-weight:600}
+  .A thead tr{border-bottom:2px solid #0E469A}
+  .A th{color:#0E469A}
+  .A tbody tr{border-bottom:1px solid #eee7d6}
+  .A tbody tr:first-child{background:#fffbe8}
+  .A .pts{font-family:Archivo,sans-serif;font-weight:700;color:#0E469A}
+
+  /* ================= B — Anzeigetafel ================= */
+  .B{font-family:"Fira Sans",sans-serif;background:#0b1b33;color:#e8eef7}
+  .B .nav{background:#071223;border-bottom:1px solid #1d3356}
+  .B .brandname{font-family:Anton,sans-serif;letter-spacing:.02em;font-size:18px;color:#EED20E}
+  .B .links{color:#8ba3c7}
+  .B .hero{background:linear-gradient(0deg,#0b1b33,#0b1b33)}
+  .B .h1{font-family:Anton,sans-serif;text-transform:uppercase;font-size:46px;letter-spacing:.005em;color:#fff}
+  .B .h1 em{font-style:normal;display:block;color:#EED20E}
+  .B .sub{color:#9fb4d2;font-size:14.5px}
+  .B .btn.p{background:#EED20E;color:#0b1b33;border-radius:0}
+  .B .btn.s{background:transparent;color:#e8eef7;border:1.5px solid #2c4870;border-radius:0}
+  .B .strip{background:#132746;color:#EED20E;font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:.04em;border-top:1px solid #1d3356;border-bottom:1px solid #1d3356}
+  .B .card{background:#102444;border:1px solid #1d3356}
+  .B .card h3{font-family:Anton,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#EED20E;font-size:14px}
+  .B .card .k{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1a2f52;font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .B .sechead{color:#6f88ad}
+  .B thead tr{border-bottom:1px solid #2c4870}
+  .B th{color:#8ba3c7}
+  .B td{border-bottom:1px solid #16294a}
+  .B td.n{font-family:"IBM Plex Mono",monospace;font-weight:600;color:#EED20E}
+  .B tbody tr:first-child td{background:#13284a}
+  .B .pts{font-family:"IBM Plex Mono",monospace;font-weight:700;color:#0b1b33;background:#EED20E;padding:2px 7px}
+
+  /* ================= C — Redaktionell ================= */
+  .C{font-family:"Instrument Sans",sans-serif;background:#fcfbf9;color:#1b1b1a}
+  .C .nav{border-bottom:1px solid #e6e3dd}
+  .C .brandname{font-family:Newsreader,serif;font-weight:600;font-size:18px;letter-spacing:-.01em}
+  .C .links{color:#6b6862}
+  .C .hero{padding-top:64px;padding-bottom:56px}
+  .C .h1{font-family:Newsreader,serif;font-weight:500;font-size:46px;letter-spacing:-.022em}
+  .C .h1 em{font-style:italic;color:#0E469A}
+  .C .sub{color:#6b6862;font-size:16px;max-width:50ch}
+  .C .btn.p{background:#15202e;color:#fff;border-radius:999px}
+  .C .btn.s{background:transparent;color:#15202e;border:1px solid #cfccc4;border-radius:999px}
+  .C .strip{border-top:1px solid #e6e3dd;border-bottom:1px solid #e6e3dd;color:#5d5a54}
+  .C .strip b{color:#0E469A}
+  .C .card{border-left:2px solid #EED20E;padding-left:18px}
+  .C .card h3{font-family:Newsreader,serif;font-weight:600;font-size:17px}
+  .C .card .k{display:flex;justify-content:space-between;padding:5px 0;color:#5d5a54}
+  .C .sechead{color:#9a968e}
+  .C thead tr{border-bottom:1px solid #1b1b1a}
+  .C th{color:#6b6862}
+  .C tbody tr{border-bottom:1px solid #eceae4}
+  .C .pts{font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lead">
+    <div class="tag">Pick one — nothing is built yet</div>
+    <h1>Three identities for the same layout</h1>
+    <p>Nothing has moved. Same nav, same hero, same trial strip, same two training cards, same rankings table. Only the <b>identity</b> changes: colour, type, texture, and the words.</p>
+    <p>All three drop the things that made it read as generated — Inter, Apple blue <b>#0071E3</b>, Tailwind teal <b>#0D9488</b>, the emoji icons, the eight gradients and six glass blurs — and build instead on your crest: gold <b>#EED20E</b>, blue <b>#0E469A</b>.</p>
+    <p>Figures are your real 2026 T20 season. Reply with <b>A</b>, <b>B</b> or <b>C</b> — or tell me what's wrong with all three.</p>
+  </div>
+
+  <!-- ============ A ============ -->
+  <div class="opt">
+    <div class="optbar"><h2>A — Vereinsheft</h2><span class="why">A German club publication. Flat colour, crest blue masthead, gold rule, nothing shiny.</span></div>
+    <div class="frame"><div class="pg A">
+      <div class="nav"><span class="brandname">TuS 1860 PFARRKIRCHEN · CRICKET</span><span class="links"><span>Squad</span><span>Join</span><span>Contact</span></span></div>
+      <div class="hero">
+        <h2 class="h1">Cricket in Niederbayern.<em>Verbandsliga since 2019. Everyone gets a bat.</em></h2>
+        <p class="sub">The cricket department of TuS 1860 e.V. Pfarrkirchen. We train indoors through the winter and play T20 in the Bavarian Verbandsliga from April.</p>
+        <div class="cta"><a class="btn p" href="#">Come to a session</a><a class="btn s" href="#">2026 squad &amp; figures</a></div>
+      </div>
+      <div class="strip">First session is free — just turn up. Peter-Adam-Straße 52, 84347 Pfarrkirchen.</div>
+      <div class="cards">
+        <div class="card"><h3>Winter training — indoor</h3>
+          <div class="k"><span>Saturday</span><span>12:00 – 16:00</span></div>
+          <div class="k"><span>Sunday</span><span>10:00 – 15:00</span></div></div>
+        <div class="card"><h3>Summer season</h3>
+          <div class="k"><span>Competition</span><span>Verbandsliga T20</span></div>
+          <div class="k"><span>Runs in 2026</span><span>1,922</span></div></div>
+      </div>
+      <div class="sechead">2026 season · T20</div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Player</th><th class="n">R</th><th class="n">W</th><th class="n">C</th><th class="n">Pts</th></tr></thead>
+        <tbody>
+          <tr><td>Vishnu Dutt Dwivedi</td><td class="n">397</td><td class="n">5</td><td class="n">8</td><td class="n pts">537</td></tr>
+          <tr><td>Adul Sherwin Xavier</td><td class="n">143</td><td class="n">17</td><td class="n">6</td><td class="n pts">513</td></tr>
+          <tr><td>Isuru Dampathige Koshitha Sandew</td><td class="n">225</td><td class="n">13</td><td class="n">2</td><td class="n pts">495</td></tr>
+        </tbody></table></div>
+    </div></div>
+    <p class="note">Archivo for headings, Fira Sans for text — Fira was drawn in Berlin and reads as German rather than Silicon Valley. 2px corners, dotted leader lines, a gold band for the trial notice.</p>
+  </div>
+
+  <!-- ============ B ============ -->
+  <div class="opt">
+    <div class="optbar"><h2>B — Anzeigetafel</h2><span class="why">A ground scoreboard. Dark, gold figures in monospace, numbers are the point.</span></div>
+    <div class="frame"><div class="pg B">
+      <div class="nav"><span class="brandname">TuS Cricket</span><span class="links"><span>Squad</span><span>Join</span><span>Contact</span></span></div>
+      <div class="hero">
+        <h2 class="h1">Pfarrkirchen<em>Cricket Club</em></h2>
+        <p class="sub">Bavarian Verbandsliga T20. Sixteen matches, 1,922 runs, 84 wickets in 2026.</p>
+        <div class="cta"><a class="btn p" href="#">Come to a session</a><a class="btn s" href="#">2026 figures</a></div>
+      </div>
+      <div class="strip">FIRST SESSION FREE · SAT 12:00 · PETER-ADAM-STRASSE 52</div>
+      <div class="cards">
+        <div class="card"><h3>Winter — indoor</h3>
+          <div class="k"><span>SAT</span><span>12:00–16:00</span></div>
+          <div class="k"><span>SUN</span><span>10:00–15:00</span></div></div>
+        <div class="card"><h3>Season 2026</h3>
+          <div class="k"><span>RUNS</span><span>1922</span></div>
+          <div class="k"><span>WICKETS</span><span>84</span></div></div>
+      </div>
+      <div class="sechead">2026 SEASON · T20</div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Player</th><th class="n">R</th><th class="n">W</th><th class="n">C</th><th class="n">Pts</th></tr></thead>
+        <tbody>
+          <tr><td>Vishnu Dutt Dwivedi</td><td class="n">397</td><td class="n">5</td><td class="n">8</td><td class="n"><span class="pts">537</span></td></tr>
+          <tr><td>Adul Sherwin Xavier</td><td class="n">143</td><td class="n">17</td><td class="n">6</td><td class="n"><span class="pts">513</span></td></tr>
+          <tr><td>Isuru Dampathige Koshitha Sandew</td><td class="n">225</td><td class="n">13</td><td class="n">2</td><td class="n"><span class="pts">495</span></td></tr>
+        </tbody></table></div>
+    </div></div>
+    <p class="note">Anton for headlines, IBM Plex Mono for every figure so columns line up. Crest blue darkened to a night-ground navy; crest gold does all the emphasis. Strongest personality, hardest to mistake for a template — and the furthest from what you have now.</p>
+  </div>
+
+  <!-- ============ C ============ -->
+  <div class="opt">
+    <div class="optbar"><h2>C — Redaktionell</h2><span class="why">A sports annual. Serif headlines, wide margins, colour used sparingly.</span></div>
+    <div class="frame"><div class="pg C">
+      <div class="nav"><span class="brandname">TuS Cricket Pfarrkirchen</span><span class="links"><span>Squad</span><span>Join</span><span>Contact</span></span></div>
+      <div class="hero">
+        <h2 class="h1">Cricket has been played in Pfarrkirchen<em> since 2019.</em></h2>
+        <p class="sub">The cricket department of TuS 1860 e.V. — indoors through the winter, Verbandsliga T20 from April. Eighteen players, one ground, anyone welcome.</p>
+        <div class="cta"><a class="btn p" href="#">Come to a session</a><a class="btn s" href="#">2026 squad</a></div>
+      </div>
+      <div class="strip">First session free · Saturdays from 12:00 · <b>Peter-Adam-Straße 52</b></div>
+      <div class="cards">
+        <div class="card"><h3>Winter training</h3>
+          <div class="k"><span>Saturday</span><span>12:00 – 16:00</span></div>
+          <div class="k"><span>Sunday</span><span>10:00 – 15:00</span></div></div>
+        <div class="card"><h3>Summer season</h3>
+          <div class="k"><span>Competition</span><span>Verbandsliga T20</span></div>
+          <div class="k"><span>Runs in 2026</span><span>1,922</span></div></div>
+      </div>
+      <div class="sechead">2026 season · T20</div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Player</th><th class="n">R</th><th class="n">W</th><th class="n">C</th><th class="n">Pts</th></tr></thead>
+        <tbody>
+          <tr><td>Vishnu Dutt Dwivedi</td><td class="n">397</td><td class="n">5</td><td class="n">8</td><td class="n pts">537</td></tr>
+          <tr><td>Adul Sherwin Xavier</td><td class="n">143</td><td class="n">17</td><td class="n">6</td><td class="n pts">513</td></tr>
+          <tr><td>Isuru Dampathige Koshitha Sandew</td><td class="n">225</td><td class="n">13</td><td class="n">2</td><td class="n pts">495</td></tr>
+        </tbody></table></div>
+    </div></div>
+    <p class="note">Newsreader for headlines, Instrument Sans for text. Nearly monochrome; crest gold appears only as a 2px rule, crest blue only in the italic. Calmest of the three — relies on typography and space rather than colour.</p>
+  </div>
+
+</div>
+</body>
+</html>
