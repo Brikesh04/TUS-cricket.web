@@ -1,66 +1,51 @@
 import React, { useState, useEffect } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
+
+const LINKS = [
+  { to: '/', label: 'Home' },
+  { to: '/squad', label: 'Squad' },
+  { to: '/join', label: 'Join Us' },
+  { to: '/contact', label: 'Contact' },
+]
+
+const linkClass = (base) => ({ isActive }) => `${base} ${isActive ? 'is-active' : ''}`
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false)
-  const [isScrolled, setIsScrolled] = useState(false)
+  const { pathname } = useLocation()
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  useEffect(() => setIsOpen(false), [pathname])
 
   return (
-    <nav className={`navbar ${isScrolled ? 'scrolled glass' : ''}`}>
-      <div className="container navbar-container">
-        <NavLink to="/" className="navbar-logo">
-          <img src="/logo.png" alt="TUS Cricket Logo" className="logo-img" />
-          <span className="logo-text">TuS Cricket</span>
-        </NavLink>
+    <header className="site-nav">
+      <NavLink to="/" className="site-nav__logo" aria-label="TuS Cricket home">
+        <img src="/logo.png" alt="" />
+      </NavLink>
 
-        <div className="navbar-links">
-          <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Home
-          </NavLink>
-          <NavLink to="/squad" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Squad
-          </NavLink>
-          <NavLink to="/join" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Join Us
-          </NavLink>
-          <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Contact
-          </NavLink>
-        </div>
+      <nav className="site-nav__pill" aria-label="Main">
+        {LINKS.map(({ to, label }) => (
+          <NavLink key={to} to={to} end className={linkClass('site-nav__link')}>{label}</NavLink>
+        ))}
+      </nav>
 
-        <button 
-          className="mobile-toggle" 
-          onClick={() => setIsOpen(!isOpen)} 
-          aria-label="Toggle Menu"
-        >
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+      <button
+        className="site-nav__toggle"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label={isOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={isOpen}
+      >
+        {isOpen ? <X size={20} /> : <Menu size={20} />}
+      </button>
 
-        <div className={`mobile-menu glass ${isOpen ? 'active' : ''}`}>
-          <NavLink to="/" onClick={() => setIsOpen(false)} className="mobile-nav-link" tabIndex={isOpen ? 0 : -1}>
-            Home
-          </NavLink>
-          <NavLink to="/squad" onClick={() => setIsOpen(false)} className="mobile-nav-link" tabIndex={isOpen ? 0 : -1}>
-            Squad
-          </NavLink>
-          <NavLink to="/join" onClick={() => setIsOpen(false)} className="mobile-nav-link" tabIndex={isOpen ? 0 : -1}>
-            Join Us
-          </NavLink>
-          <NavLink to="/contact" onClick={() => setIsOpen(false)} className="mobile-nav-link" tabIndex={isOpen ? 0 : -1}>
-            Contact
-          </NavLink>
-        </div>
-      </div>
-    </nav>
+      {isOpen && (
+        <nav className="site-nav__sheet" aria-label="Mobile">
+          {LINKS.map(({ to, label }) => (
+            <NavLink key={to} to={to} end className={linkClass('site-nav__sheet-link')}>{label}</NavLink>
+          ))}
+        </nav>
+      )}
+    </header>
   )
 }
 

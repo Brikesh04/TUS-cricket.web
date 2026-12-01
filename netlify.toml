@@ -4,3 +4,14 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Security headers for every page.
+# CSP hosts: Supabase (data + auth), Umami analytics, and the click-to-load OpenStreetMap embed on /contact.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://dhobrltnetugebkcqgzi.supabase.co wss://dhobrltnetugebkcqgzi.supabase.co https://cloud.umami.is https://api-gateway.umami.dev; frame-src https://www.openstreetmap.org; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"

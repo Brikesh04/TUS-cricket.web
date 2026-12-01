@@ -1,20 +1,20 @@
 import React from 'react'
 import Helmet from '../components/Helmet'
+import PageHero from '../components/PageHero'
 
 export const Impressum = () => {
   return (
-    <div className="page-legal">
+    <div className="page-legal" lang="de">
       <Helmet>
         <title>Impressum | TuS Cricket Pfarrkirchen</title>
         <link rel="canonical" href="https://tus-cricket-pfarrkirchen.de/impressum" />
       </Helmet>
 
-      <main className="section-padding">
-        <div className="container" style={{ maxWidth: '800px' }}>
-          <h1 className="mb-4">Impressum</h1>
-          
-          <section className="mb-4">
-            <h3>Angaben gemäß § 5 TMG</h3>
+      <PageHero eyebrow="Rechtliche Angaben" title="Impressum" />
+
+      <main className="legal">
+          <section>
+            <h3>Angaben gemäß § 5 DDG</h3>
             <p>
               TuS 1860 Pfarrkirchen e.V. <br />
               Abteilung Cricket <br />
@@ -23,7 +23,7 @@ export const Impressum = () => {
             </p>
           </section>
 
-          <section className="mb-4">
+          <section>
             <h3>Vertreten durch</h3>
             <p>
               1. Vorsitzender: Horst Lackner <br />
@@ -31,17 +31,17 @@ export const Impressum = () => {
             </p>
           </section>
 
-          <section className="mb-4">
+          <section>
             <h3>Kontakt</h3>
             <p>
               E-Mail:{' '}
-              <a href="mailto:tuscricket@gmail.com" style={{ color: 'var(--color-primary)' }}>
+              <a href="mailto:tuscricket@gmail.com">
                 tuscricket@gmail.com
               </a>
             </p>
           </section>
 
-          <section className="mb-4">
+          <section>
             <h3>Registereintrag</h3>
             <p>
               Eintragung im Vereinsregister. <br />
@@ -50,8 +50,8 @@ export const Impressum = () => {
             </p>
           </section>
 
-          <section className="mb-4">
-            <h3>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h3>
+          <section>
+            <h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3>
             <p>
               Ashwini Balaji <br />
               Peter-Adam-Straße 54 <br />
@@ -60,21 +60,20 @@ export const Impressum = () => {
           </section>
 
           <section>
-            <h3>Streitschlichtung</h3>
+            <h3>Verbraucherstreitbeilegung</h3>
             <p>
-              Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:{' '}
-              <a 
-                href="https://ec.europa.eu/consumers/odr" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                style={{ color: 'var(--color-primary)', marginLeft: '5px' }}
-              >
-                https://ec.europa.eu/consumers/odr
-              </a>
-              . Unsere E-Mail-Adresse finden Sie oben im Impressum. Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+              Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
             </p>
           </section>
-        </div>
+
+          <section>
+            <h3>Bildnachweis</h3>
+            <p>
+              Titelbild der Startseite: Sefton Marks auf{' '}
+              <a href="https://unsplash.com/photos/xEvYH8fiCWk" target="_blank" rel="noopener noreferrer">Unsplash</a>{' '}
+              (Unsplash-Lizenz). Alle weiteren Fotos: TuS 1860 Pfarrkirchen e.V.
+            </p>
+          </section>
       </main>
     </div>
   )

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import ConsentBanner from './components/ConsentBanner'
 import Home from './pages/Home'
 import Squad from './pages/Squad'
 import JoinUs from './pages/JoinUs'
@@ -67,6 +68,7 @@ export const App = () => {
       
       {/* Layout Footer */}
       <Footer />
+      <ConsentBanner />
     </div>
   )
 }
