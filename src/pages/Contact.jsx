@@ -1,68 +1,80 @@
-import React from 'react'
-import { Mail, MapPin } from 'lucide-react'
+import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, MapPin } from 'lucide-react'
 import Helmet from '../components/Helmet'
+import PageHero from '../components/PageHero'
+import { useConsent } from '../consent'
+
+const MAPS_DIRECTIONS = 'https://www.google.com/maps/dir/?api=1&destination=Peter-Adam-Straße+52,+84347+Pfarrkirchen'
+// OpenStreetMap: loads only with consent (banner "Accept", or clicking "Show map").
+const LAT = 48.42569, LON = 12.93340
+const MAP_EMBED = `https://www.openstreetmap.org/export/embed.html?bbox=${LON - 0.009}%2C${LAT - 0.0038}%2C${LON + 0.009}%2C${LAT + 0.0038}&layer=mapnik&marker=${LAT}%2C${LON}`
+
+const ROWS = [
+  { label: 'Email', value: 'tuscricket@gmail.com', href: 'mailto:tuscricket@gmail.com' },
+  { label: 'Instagram', value: '@pfarrkirchen_cricket', href: 'https://www.instagram.com/pfarrkirchen_cricket/', external: true },
+  { label: 'Facebook', value: 'TuS Cricket Pfarrkirchen', href: 'https://www.facebook.com/profile.php?id=61572521937073', external: true },
+  { label: 'Home ground', value: 'Peter-Adam-Straße 52, 84347 Pfarrkirchen', href: MAPS_DIRECTIONS, external: true },
+  { label: 'Winter training', value: 'Sat 12:00–16:00 · Sun 10:00–15:00' },
+]
 
 export const Contact = () => {
+  const [clicked, setClicked] = useState(false)
+  const consent = useConsent()
+  const showMap = clicked || consent === 'all'
+
   return (
-    <div className="page-contact">
-      <Helmet>
-        <title>Contact Us | TuS Cricket Pfarrkirchen</title>
-        <meta name="description" content="Get in touch with TuS Cricket Pfarrkirchen. Contact us for training inquiries, friendly matches, or sponsorship." />
-        <link rel="canonical" href="https://tus-cricket-pfarrkirchen.de/contact" />
-      </Helmet>
+  <div className="page-contact">
+    <Helmet>
+      <title>Contact Us | TuS Cricket Pfarrkirchen</title>
+      <meta name="description" content="Get in touch with TuS Cricket Pfarrkirchen. Contact us for training inquiries, friendly matches, or sponsorship." />
+      <link rel="canonical" href="https://tus-cricket-pfarrkirchen.de/contact" />
+    </Helmet>
 
-      <main className="section-padding">
-        <div className="container">
-          <div className="text-center mb-5">
-            <h1 className="mb-2">Get In Touch</h1>
-            <p>Questions? Friendly matches? We'd love to hear from you.</p>
-          </div>
+    <PageHero eyebrow="Peter-Adam-Straße 52, Pfarrkirchen" title="Get In Touch">
+      Questions? Friendly matches? We&rsquo;d love to hear from you.
+    </PageHero>
 
-          <div className="contact-grid">
-            {/* Email Card */}
-            <div className="glass shadow-md contact-card">
-              <div className="contact-card-icon">
-                <Mail size={40} strokeWidth={1.5} />
-              </div>
-              <h3 className="contact-card-title">Email Us</h3>
-              <p className="contact-card-text">For training inquiries & matches</p>
-              <a href="mailto:tuscricket@gmail.com" className="btn btn-secondary">
-                tuscricket@gmail.com
-              </a>
+    <main className="ct">
+      <div className="ct-info">
+        <h2 className="hm-h2">Say hello.</h2>
+        <p className="ct-lead">Training, a free trial session or a friendly match — reach us whichever way suits you.</p>
+
+        <dl className="ct-list">
+          {ROWS.map(({ label, value, href, external }) => (
+            <div key={label} className="ct-row">
+              <dt>{label}</dt>
+              <dd>
+                {href ? (
+                  <a href={href} data-umami-event={`Contact: ${label}`} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                    {value} <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                ) : value}
+              </dd>
             </div>
+          ))}
+        </dl>
 
-            {/* Visit Card */}
-            <div className="glass shadow-md contact-card">
-              <div className="contact-card-icon">
-                <MapPin size={40} strokeWidth={1.5} />
-              </div>
-              <h3 className="contact-card-title">Visit Us</h3>
-              <p className="contact-card-text">Our Home Ground</p>
-              <a 
-                href="https://www.google.com/maps/dir/?api=1&destination=Peter-Adam-Straße+52,+84347+Pfarrkirchen" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="btn btn-secondary"
-              >
-                Peter-Adam-Straße 52
-              </a>
-            </div>
-          </div>
+        <Link to="/join" className="hm-btn hm-btn--dark" data-umami-event="Book session: contact">Book a free session <ArrowUpRight size={16} /></Link>
+      </div>
 
-          {/* Embedded Google Map */}
-          <div id="location-map" className="glass shadow-lg contact-map">
-            <iframe 
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2647.606915640246!2d12.933402175822946!3d48.425690431060374!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4775b17317668aa9%3A0x453353125ac9a1c0!2sPeter-Adam-Stra%C3%9Fe%2052%2C%2084347%20Pfarrkirchen!5e0!3m2!1sen!2sde!4v1769038923194!5m2!1sen!2sde" 
-              width="100%" 
-              height="450" 
-              className="contact-map-iframe"
-              loading="lazy" 
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+      <div className="ct-map">
+        {showMap ? (
+          <iframe title="Map of Peter-Adam-Straße 52, Pfarrkirchen" src={MAP_EMBED} />
+        ) : (
+          <div className="ct-map__placeholder">
+            <MapPin size={28} aria-hidden="true" />
+            <strong>Peter-Adam-Straße 52, Pfarrkirchen</strong>
+            <button type="button" className="hm-btn hm-btn--light" data-umami-event="Show map" onClick={() => setClicked(true)}>Show map</button>
+            <small>Loads a map from OpenStreetMap, which receives your IP address.</small>
           </div>
-        </div>
-      </main>
-    </div>
+        )}
+        <a href={MAPS_DIRECTIONS} target="_blank" rel="noopener noreferrer" className="hm-btn hm-btn--dark ct-map__btn" data-umami-event="Get directions">
+          Get directions <ArrowUpRight size={16} />
+        </a>
+      </div>
+    </main>
+  </div>
   )
 }
 
