@@ -374,7 +374,7 @@
 }
 
 .sq-row {
-  display: grid; grid-template-columns: 48px 1fr repeat(4, 72px); align-items: center; gap: 8px;
+  display: grid; grid-template-columns: 48px 1fr repeat(var(--cols, 4), 72px); align-items: center; gap: 8px;
   padding: 16px 20px; border-bottom: 1px solid var(--tv-line); font-size: .95rem; color: var(--tv-ink);
 }
 .sq-row > :nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
@@ -411,7 +411,11 @@
   .sq-board__head { align-items: flex-start; flex-direction: column; gap: 16px; }
   .sq-board__controls { width: 100%; justify-content: space-between; }
   .sq-tabs button { padding: 8px 12px; font-size: .8rem; }
-  .sq-row { grid-template-columns: 26px 1fr repeat(4, 38px); gap: 6px; padding: 14px 10px; font-size: .85rem; }
+  .sq-row { grid-template-columns: 26px 1fr repeat(var(--cols, 4), 38px); gap: 6px; padding: 14px 10px; font-size: .85rem; }
+  /* Bowlers have a fifth column (Avg): narrower stat columns keep room for the name. */
+  .sq-table[data-cols="5"] .sq-row { grid-template-columns: 20px 1fr 22px repeat(4, 32px); gap: 3px; padding-inline: 6px; font-size: .76rem; }
+  .sq-table[data-cols="5"] .sq-row--head > * { font-size: .6rem; letter-spacing: 0; }
+  .sq-player strong { overflow-wrap: anywhere; text-overflow: clip; }
   .sq-row--head > * { font-size: .7rem; padding: 8px 0; }
   .sq-player strong { white-space: normal; line-height: 1.25; }
 }

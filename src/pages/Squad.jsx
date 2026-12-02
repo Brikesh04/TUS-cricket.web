@@ -3,21 +3,17 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 import Helmet from '../components/Helmet'
 import SeasonHero from '../components/SeasonHero'
 import { supabase } from '../supabaseClient'
+import { resolveSeason } from '../../shared/season.js'
 
 export const Squad = () => {
-  const getInitialSeason = () => {
-    const now = new Date()
-    const year = now.getFullYear()
-    const month = now.getMonth() // 0-indexed: 3 is April
-    if (year === 2026 && month >= 3) return '2026'
-    if (year >= 2027) return year.toString()
-    return '2025'
-  }
-
   const [players, setPlayers] = useState([])
   const [showAll, setShowAll] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-  const [season, setSeason] = useState(getInitialSeason())
+  // Same rule the scraper files figures under (shared/season.js), so the page asks
+  // for a season that has rows. A local copy of this rule had drifted and would
+  // have shown every player as 0 from 1 January 2027.
+  const [season, setSeason] = useState(resolveSeason)
+  const [availableSeasons, setAvailableSeasons] = useState([])
   const [lastUpdated, setLastUpdated] = useState(null)
   const [roleFilter, setRoleFilter] = useState('All')
   const [sortBy, setSortBy] = useState('points')
@@ -37,6 +33,20 @@ export const Squad = () => {
       return currentMatches > maxMatches ? current : max
     }, formatStats[0])
   }
+
+  // Offer exactly the seasons that have figures. Before the new season's first
+  // rows land, fall back to the latest season that has some rather than zeros.
+  useEffect(() => {
+    if (!supabase) return
+    let cancelled = false
+    supabase.from('player_stats').select('season').then(({ data, error }) => {
+      if (cancelled || error || !data?.length) return
+      const seasons = [...new Set(data.map(row => String(row.season)))].sort((a, b) => b - a)
+      setAvailableSeasons(seasons)
+      setSeason(current => (seasons.includes(current) ? current : seasons[0]))
+    })
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     const fetchSquadData = async () => {
@@ -107,7 +117,8 @@ export const Squad = () => {
               strike_rate: weightedSR,
               economy: weightedEcon,
               overs: totalOvers,
-              batting_avg: weightedAvg
+              batting_avg: weightedAvg,
+              runs_conceded: (t20Stats.runs_conceded || 0) + (fiftyStats.runs_conceded || 0)
             }
           })
 
@@ -147,6 +158,8 @@ export const Squad = () => {
 
   const battingAvg = (p) => p.batting_avg || (p.total_matches > 0 ? (p.total_runs || 0) / p.total_matches : 0)
   const fixed = (digits) => (n) => (n > 0 ? n.toFixed(digits) : '–')
+  // Runs conceded per wicket. No wickets means no average (not 0), so null.
+  const bowlingAvg = (p) => (p.total_wickets > 0 ? (p.runs_conceded || 0) / p.total_wickets : null)
 
   // Columns per view: [label, sort key, value getter, optional formatter]
   const COLUMNS = {
@@ -167,17 +180,18 @@ export const Squad = () => {
       ['Overs', 'overs', p => p.overs || 0, fixed(1)],
       ['Wkts', 'wickets', p => p.total_wickets || 0],
       ['Econ', 'econ', p => p.economy || 0, fixed(2)],
+      ['Avg', 'bowling_avg', bowlingAvg, (n) => (n === null ? '–' : n.toFixed(1))],
     ],
   }
   const FILTERS = [['All', 'All', 'points'], ['Batsman', 'Batters', 'runs'], ['Bowler', 'Bowlers', 'wickets']]
 
   const columns = COLUMNS[roleFilter]
-  const getSortValue = (player) => columns.find(([, key]) => key === sortBy)?.[2](player) ?? 0
+  const getSortValue = (player) => columns.find(([, key]) => key === sortBy)?.[2](player)
 
   const handleSort = (field) => {
     setSortBy(field)
-    // Name and economy read best lowest-first; everything else highest-first.
-    setSortOrder(field === 'name' || field === 'econ' ? 'asc' : 'desc')
+    // Name, economy and bowling average read best lowest-first; everything else highest-first.
+    setSortOrder(['name', 'econ', 'bowling_avg'].includes(field) ? 'asc' : 'desc')
   }
 
   const filteredPlayers = players.filter(player => {
@@ -190,7 +204,10 @@ export const Squad = () => {
     if (sortBy === 'name') {
       return sortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     }
-    const diff = sortOrder === 'desc' ? getSortValue(b) - getSortValue(a) : getSortValue(a) - getSortValue(b)
+    const valA = getSortValue(a) ?? null, valB = getSortValue(b) ?? null
+    // Players without a value (e.g. no bowling average) go last either way.
+    if (valA === null || valB === null) return (valA === null) - (valB === null) || a.name.localeCompare(b.name)
+    const diff = sortOrder === 'desc' ? valB - valA : valA - valB
     return diff || a.name.localeCompare(b.name)
   })
 
@@ -263,13 +280,14 @@ export const Squad = () => {
                     ))}
                   </div>
                   <select aria-label="Season" value={season} onChange={(e) => setSeason(e.target.value)} className="sq-season">
-                    <option value="2025">2025</option>
-                    <option value="2026">2026</option>
+                    {(availableSeasons.length ? availableSeasons : [season]).map(year => (
+                      <option key={year} value={year}>{year}</option>
+                    ))}
                   </select>
                 </div>
               </div>
 
-              <div className="sq-table" role="table">
+              <div className="sq-table" role="table" data-cols={columns.length} style={{ '--cols': columns.length }}>
                 <div className="sq-row sq-row--head" role="row">
                   <span role="columnheader">#</span>
                   <button role="columnheader" className={sortBy === 'name' ? 'is-active' : ''} onClick={() => handleSort('name')}>Player</button>
