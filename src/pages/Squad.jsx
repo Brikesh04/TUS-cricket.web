@@ -213,7 +213,8 @@ export const Squad = () => {
 
   const sum = (key) => players.reduce((total, p) => total + (p[key] || 0), 0)
   const seasonTotals = isLoading || error ? null : {
-    players: players.length,
+    // Players who played this season, not the whole active squad.
+    players: players.filter((p) => (p.total_matches || 0) > 0).length,
     runs: sum('total_runs'),
     wickets: sum('total_wickets'),
     catches: sum('total_catches'),
