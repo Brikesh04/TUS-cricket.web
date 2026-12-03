@@ -220,13 +220,6 @@ export const Squad = () => {
     catches: sum('total_catches'),
   }
 
-  const leaderBy = (key) => players.reduce((best, p) => ((p[key] || 0) > (best?.[key] || 0) ? p : best), null)
-  const LEADERS = [
-    ['Most runs', 'total_runs', 'navy'],
-    ['Most wickets', 'total_wickets', 'soft'],
-    ['Most catches', 'total_catches', 'soft'],
-  ].map(([label, key, tone]) => ({ label, tone, player: leaderBy(key), value: leaderBy(key)?.[key] || 0 }))
-
   const visiblePlayers = showAll ? sortedPlayers : sortedPlayers.slice(0, 8)
   const hasMorePlayers = sortedPlayers.length > 8
 
@@ -253,16 +246,6 @@ export const Squad = () => {
           <p className="sq-note">The squad will appear here once players are added.</p>
         ) : (
           <>
-            <section className="sq-leaders" aria-label="Season leaders">
-              {LEADERS.filter(l => l.player).map(({ label, tone, player, value }) => (
-                <div key={label} className={`sq-leader sq-leader--${tone}`}>
-                  <span className="sq-leader__tag">{label}</span>
-                  <span className="sq-leader__num">{value}</span>
-                  <span className="sq-leader__name">{player.name}</span>
-                </div>
-              ))}
-            </section>
-
             <section className="sq-board">
               <div className="sq-board__head">
                 <h2 className="hm-h2">Leaderboard</h2>

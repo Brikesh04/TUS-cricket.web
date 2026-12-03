@@ -349,19 +349,7 @@
 .sq-note { max-width: 520px; margin: 40px auto; text-align: center; color: var(--tv-text); display: grid; gap: 12px; justify-items: center; }
 .sq-note strong { color: var(--tv-ink); font-weight: 600; }
 
-.sq-leaders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.sq-leader {
-  border-radius: var(--tv-radius); padding: 24px; min-height: 160px;
-  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-}
-.sq-leader--navy { background: var(--tv-navy); color: #fff; }
-.sq-leader--soft { background: var(--tv-soft); color: var(--tv-ink); }
-.sq-leader__tag { align-self: flex-start; padding: 6px 12px; border-radius: 999px; font-size: .72rem; font-weight: 500; background: rgba(255,255,255,.18); }
-.sq-leader--soft .sq-leader__tag { background: #fff; }
-.sq-leader__num { margin-top: auto; font-size: 3.2rem; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
-.sq-leader__name { font-size: .95rem; font-weight: 500; opacity: .85; }
-
-.sq-board { margin-top: 96px; }
+.sq-board { margin-top: 0; }
 .sq-board__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
 .sq-board__controls { display: flex; gap: 10px; align-items: center; }
 .sq-tabs { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--tv-soft); }
@@ -401,13 +389,7 @@
 
 @media (max-width: 760px) {
   .sq { padding: 28px 16px 0; }
-  .sq-leaders { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sq-leader { min-height: 0; padding: 16px; border-radius: 18px; }
-  .sq-leader:first-child { grid-column: 1 / -1; }
-  .sq-leader { justify-content: flex-start; }
-  .sq-leader__num { font-size: 2.2rem; margin-top: 12px; }
-  .sq-leader__name { font-size: .82rem; }
-  .sq-board { margin-top: 56px; }
+  .sq-board { margin-top: 0; }
   .sq-board__head { align-items: flex-start; flex-direction: column; gap: 16px; }
   .sq-board__controls { width: 100%; justify-content: space-between; }
   .sq-tabs button { padding: 8px 12px; font-size: .8rem; }
